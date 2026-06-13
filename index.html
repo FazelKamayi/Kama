@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAMA // RESTRICTED ACCESS</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000;--surface:#050f05;--card:#071207;
+  --green:#00ff41;--green-dim:#00cc33;--green-faint:#003311;
+  --green-glow:rgba(0,255,65,0.15);--green-glow2:rgba(0,255,65,0.05);
+  --text:#c8ffc8;--text-dim:#5a9a5a;--text-muted:#2a5a2a;
+  --border:rgba(0,255,65,0.2);--border-bright:rgba(0,255,65,0.6);
+  --ff-d:'Orbitron',monospace;--ff-b:'Rajdhani',sans-serif;--ff-m:'Share Tech Mono',monospace;
+}
+.theme-red{
+  --green:#ff0033;--green-dim:#cc0022;--green-faint:#330011;
+  --green-glow:rgba(255,0,51,0.15);--border:rgba(255,0,51,0.2);
+  --border-bright:rgba(255,0,51,0.6);--text:#ffc8c8;--text-dim:#9a5a5a;--text-muted:#5a2a2a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#000;color:var(--text);font-family:var(--ff-b);overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:var(--green-dim)}
+
+/* CRT */
+#crt-lines{position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.13) 0px,rgba(0,0,0,0.13) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9991}
+#crt-vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.9) 100%);pointer-events:none;z-index:9992}
+#crt-flicker{position:fixed;inset:0;pointer-events:none;z-index:9993;animation:flicker 0.12s infinite}
+@keyframes flicker{0%{opacity:1}48%{opacity:.98}50%{opacity:.94}52%{opacity:.99}100%{opacity:1}}
+#grain{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.045;animation:grainA .4s steps(3) infinite}
+@keyframes grainA{0%{background-position:0 0}33%{background-position:60px -40px}66%{background-position:-30px 50px}100%{background-position:0 0}}
+#grain{background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--green);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--green),0 0 20px var(--green);transition:background .3s}
+#cur-ring{position:fixed;width:30px;height:30px;border:1px solid var(--green);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;opacity:.5}
+#cur-trail{position:fixed;inset:0;pointer-events:none;z-index:9997}
+#matrix-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.28;pointer-events:none}
+#glitch-ov{position:fixed;inset:0;pointer-events:none;z-index:8000;opacity:0}
+.gl{position:absolute;left:0;right:0;height:2px;background:var(--green);opacity:.6}
+
+/* GATE */
+#gate{position:fixed;inset:0;background:#000;z-index:11000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+.gate-ascii{font-family:var(--ff-m);font-size:clamp(.3rem,.55vw,.6rem);color:var(--green);line-height:1.2;white-space:pre;text-shadow:0 0 10px var(--green);margin-bottom:2rem;opacity:.8}
+.gate-title{font-family:var(--ff-d);font-size:clamp(1rem,3vw,1.8rem);color:var(--green);letter-spacing:.4em;text-shadow:0 0 30px var(--green),0 0 60px rgba(0,255,65,.3);margin-bottom:.5rem}
+.gate-sub{font-family:var(--ff-m);font-size:.62rem;color:var(--text-muted);letter-spacing:.3em;margin-bottom:2.5rem}
+.gate-box{display:flex;align-items:center;gap:.5rem;border:1px solid var(--border);padding:.8rem 1.2rem;background:var(--surface);width:100%;max-width:380px;margin:0 auto;position:relative}
+.gate-box::before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--green);box-shadow:0 0 8px var(--green)}
+.gate-prompt{font-family:var(--ff-m);font-size:.8rem;color:var(--green)}
+#gate-input{background:transparent;border:none;outline:none;font-family:var(--ff-m);font-size:.8rem;color:var(--text);flex:1;caret-color:var(--green);letter-spacing:.2em}
+.gate-hint{font-family:var(--ff-m);font-size:.57rem;color:var(--text-muted);margin-top:1rem;letter-spacing:.15em}
+#gate-err{font-family:var(--ff-m);font-size:.63rem;color:#ff0033;letter-spacing:.2em;margin-top:.8rem;height:1rem;transition:opacity .3s;opacity:0}
+
+/* BOOT */
+#boot{position:fixed;inset:0;background:#000;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+#boot-lines{font-family:var(--ff-m);font-size:clamp(.55rem,.82vw,.78rem);color:var(--green);max-width:720px;width:100%;max-height:72vh;overflow:hidden}
+.bl{opacity:0;margin:.13rem 0;white-space:pre;letter-spacing:.04em;transition:opacity .08s}
+.bl.show{opacity:1}.bl.err{color:#ff0033}.bl.warn{color:#ffcc00}.bl.hi{color:#fff;font-weight:bold}
+#boot-bar-wrap{width:100%;max-width:720px;margin-top:1.2rem;display:none}
+#boot-bar-label{font-family:var(--ff-m);font-size:.58rem;color:var(--text-muted);letter-spacing:.2em;margin-bottom:.35rem}
+#boot-bar{height:2px;background:#003311;width:100%}#boot-fill{height:2px;background:var(--green);width:0;box-shadow:0 0 8px var(--green);transition:width .04s}
+#boot-skip{position:absolute;bottom:2rem;right:2rem;font-family:var(--ff-m);font-size:.57rem;color:var(--text-muted);border:1px solid var(--border);padding:.32rem .65rem;cursor:none;letter-spacing:.18em}
+#boot-skip:hover{color:var(--green);border-color:var(--border-bright)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:58px;background:rgba(0,0,0,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--ff-d);font-weight:900;font-size:1.2rem;color:var(--green);letter-spacing:.35em;text-shadow:0 0 20px var(--green),0 0 40px var(--green);text-decoration:none;cursor:none}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{font-family:var(--ff-m);font-size:.67rem;color:var(--text-dim);text-decoration:none;letter-spacing:.15em;text-transform:uppercase;transition:color .2s;cursor:none;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--green);transition:width .3s}
+.nav-links a:hover{color:var(--green);text-shadow:0 0 10px var(--green)}
+.nav-links a:hover::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pdot 2s infinite}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.15}}
+.nav-status{display:flex;align-items:center;gap:.4rem;font-family:var(--ff-m);font-size:.6rem;color:var(--text-dim)}
+.tbtn{font-family:var(--ff-m);font-size:.58rem;color:var(--text-dim);border:1px solid var(--border);padding:.28rem .6rem;cursor:none;letter-spacing:.1em;transition:all .2s}
+.tbtn:hover{color:var(--green);border-color:var(--border-bright)}
+
+/* PAGE & SECTIONS */
+.page{position:relative;z-index:1}
+.sec{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.sec-hd{display:flex;align-items:center;gap:1.2rem;margin-bottom:3rem}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--green-dim),transparent)}
+.sec-num{font-family:var(--ff-m);font-size:.6rem;color:var(--green-dim);letter-spacing:.3em}
+.sec-title{font-family:var(--ff-d);font-weight:700;font-size:clamp(1.2rem,2.5vw,1.8rem);color:var(--green);letter-spacing:.15em;text-transform:uppercase;text-shadow:0 0 20px rgba(0,255,65,.4)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:none}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);opacity:.28}
+.hero-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:scan 5s linear infinite;opacity:.3}
+@keyframes scan{0%{top:0}100%{top:100%}}
+.hero-tag{font-family:var(--ff-m);font-size:.64rem;color:var(--green-dim);letter-spacing:.38em;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero-ascii{font-family:var(--ff-m);font-size:clamp(.28rem,.55vw,.62rem);line-height:1.15;color:var(--green);text-shadow:0 0 12px rgba(0,255,65,.5);opacity:0;animation:fadeUp 1s .3s forwards,logoGlitch 8s 3s infinite;white-space:pre;letter-spacing:.04em}
+@keyframes logoGlitch{0%,90%,100%{transform:none;filter:none}91%{transform:translate(-3px,0);filter:hue-rotate(90deg);clip-path:polygon(0 20%,100% 20%,100% 45%,0 45%)}92%{transform:translate(3px,0);clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)}93%{transform:none;filter:none;clip-path:none}}
+.hero-sub{font-family:var(--ff-b);font-weight:300;font-size:clamp(.82rem,1.7vw,1.05rem);color:var(--text-dim);letter-spacing:.17em;margin-top:1.2rem;max-width:560px;opacity:0;animation:fadeUp .8s .7s forwards}
+.hero-sub span{color:var(--green)}
+.ink{color:transparent;font-family:var(--ff-m);font-size:.6rem;letter-spacing:.18em;transition:color .4s,text-shadow .4s;cursor:none;display:block;margin-top:.8rem}
+.ink:hover{color:var(--green);text-shadow:0 0 12px var(--green)}
+.hero-ctas{display:flex;gap:.8rem;margin-top:2.2rem;opacity:0;animation:fadeUp .8s 1s forwards;flex-wrap:wrap;justify-content:center}
+.btn-p{font-family:var(--ff-m);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--black);background:var(--green);border:none;padding:.7rem 1.6rem;cursor:none;text-decoration:none;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:all .2s;box-shadow:0 0 20px rgba(0,255,65,.35)}
+.btn-p:hover{background:var(--black);color:var(--green);box-shadow:0 0 28px rgba(0,255,65,.5),inset 0 0 0 1px var(--green)}
+.btn-s{font-family:var(--ff-m);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--green);background:transparent;border:1px solid var(--border-bright);padding:.7rem 1.6rem;cursor:none;text-decoration:none;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:all .2s}
+.btn-s:hover{background:var(--green-glow);box-shadow:0 0 18px rgba(0,255,65,.22)}
+.hero-stats{display:flex;gap:2.5rem;margin-top:3rem;opacity:0;animation:fadeUp .8s 1.2s forwards;flex-wrap:wrap;justify-content:center}
+.stat-num{font-family:var(--ff-d);font-weight:700;font-size:1.7rem;color:var(--green);text-shadow:0 0 14px var(--green);display:block}
+.stat-label{font-family:var(--ff-m);font-size:.57rem;color:var(--text-muted);letter-spacing:.2em;text-transform:uppercase}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-family:var(--ff-m);font-size:.52rem;color:var(--text-muted);letter-spacing:.25em;display:flex;flex-direction:column;align-items:center;gap:.3rem;animation:bounce 2.5s infinite}
+.scroll-hint::after{content:'';width:1px;height:30px;background:linear-gradient(var(--green),transparent)}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ABOUT */
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
+.about-text p{font-size:1rem;line-height:1.85;color:var(--text-dim);margin-bottom:1rem;font-weight:300}
+.about-text p span{color:var(--green);font-weight:600}
+.cipher-box{margin-top:1.2rem;padding:1rem;border:1px solid var(--border);background:var(--green-glow2)}
+.cipher-label{font-family:var(--ff-m);font-size:.58rem;color:var(--text-muted);letter-spacing:.2em;margin-bottom:.6rem}
+#cipher-text{font-family:var(--ff-m);font-size:.7rem;color:var(--green-dim);letter-spacing:.08em;cursor:none;transition:color .3s}
+#cipher-text.decoded{color:var(--green)}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.2rem}
+.pillar{border:1px solid var(--border);padding:.9rem;background:var(--green-glow2);transition:all .3s;position:relative;overflow:hidden;cursor:none}
+.pillar::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--green);box-shadow:0 0 7px var(--green)}
+.pillar:hover{border-color:var(--border-bright);background:var(--green-glow)}
+.pillar-icon{font-size:1.1rem;margin-bottom:.3rem}
+.pillar-name{font-family:var(--ff-m);font-size:.64rem;color:var(--green);letter-spacing:.1em;text-transform:uppercase}
+.terminal{background:var(--surface);border:1px solid var(--border);padding:1.4rem;position:relative}
+.terminal::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--green);box-shadow:0 0 10px var(--green)}
+.term-hd{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.tdot{width:7px;height:7px;border-radius:50%}.tr{background:#ff5f57}.ty{background:#febc2e}.tg{background:var(--green);box-shadow:0 0 5px var(--green)}
+.term-title{flex:1;text-align:center;font-family:var(--ff-m);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em}
+.tline{font-family:var(--ff-m);font-size:.7rem;color:var(--text-dim);margin-bottom:.3rem;line-height:1.6}
+.tline .pr{color:var(--green);margin-right:.4rem}.tline .hi{color:var(--green)}.tline .out{color:var(--text-muted);padding-left:.7rem}
+.tcur{display:inline-block;width:7px;height:12px;background:var(--green);animation:blink 1s step-end infinite;vertical-align:middle;box-shadow:0 0 5px var(--green)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* INTERACTIVE TERMINAL */
+#iterm-wrap{background:var(--surface);border:1px solid var(--border);position:relative}
+#iterm-wrap::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--green);box-shadow:0 0 12px var(--green)}
+#iterm-hd{display:flex;align-items:center;gap:.5rem;padding:.85rem 1.3rem;border-bottom:1px solid var(--border)}
+#iterm-out{height:260px;overflow-y:auto;padding:1rem 1.3rem;font-family:var(--ff-m);font-size:.7rem;line-height:1.75}
+#iterm-out::-webkit-scrollbar{width:2px}#iterm-out::-webkit-scrollbar-thumb{background:var(--green-dim)}
+.io{color:var(--text-dim);margin:.06rem 0}
+.io.cmd{color:var(--text)}.io.res{color:var(--text-muted)}.io.hi{color:var(--green)}.io.err{color:#ff0033}.io.warn{color:#ffcc00}
+#iterm-row{display:flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-top:1px solid var(--border)}
+#iterm-prompt{font-family:var(--ff-m);font-size:.7rem;color:var(--green);white-space:nowrap}
+#iterm-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--ff-m);font-size:.7rem;color:var(--text);caret-color:var(--green)}
+
+/* IRC */
+#irc-wrap{background:var(--surface);border:1px solid var(--border);margin-top:1rem;position:relative}
+#irc-hd{padding:.65rem 1.2rem;border-bottom:1px solid var(--border);font-family:var(--ff-m);font-size:.58rem;color:var(--text-muted);letter-spacing:.18em;display:flex;align-items:center;gap:.5rem}
+#irc-msgs{height:150px;overflow-y:auto;padding:.7rem 1.2rem;font-family:var(--ff-m);font-size:.62rem;line-height:1.85}
+#irc-msgs::-webkit-scrollbar{width:2px}#irc-msgs::-webkit-scrollbar-thumb{background:var(--green-dim)}
+.irc-msg{display:flex;gap:.6rem;margin:.04rem 0}
+.irc-ts{color:var(--text-muted);opacity:.45;white-space:nowrap;font-size:.58rem}
+.irc-nick{color:var(--green);white-space:nowrap}.irc-txt{color:var(--text-dim)}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.1rem}
+.project-card{border:1px solid var(--border);background:var(--surface);padding:1.7rem;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;cursor:none;transform-style:preserve-3d;will-change:transform}
+.project-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--green);box-shadow:0 0 10px var(--green);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.project-card:hover{border-color:var(--border-bright)}
+.project-card:hover::after{transform:scaleX(1)}
+.project-id{font-family:var(--ff-m);font-size:.6rem;color:var(--text-muted);letter-spacing:.28em;margin-bottom:.6rem}
+.project-name{font-family:var(--ff-d);font-weight:700;font-size:.95rem;color:var(--green);letter-spacing:.1em;margin-bottom:.65rem;text-shadow:0 0 10px rgba(0,255,65,.28)}
+.project-desc{font-size:.86rem;color:var(--text-dim);line-height:1.7;font-weight:300;margin-bottom:1rem}
+.project-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.1rem}
+.tag{font-family:var(--ff-m);font-size:.54rem;color:var(--green-dim);border:1px solid rgba(0,255,65,.2);padding:.15rem .48rem;letter-spacing:.06em}
+.prog-row{display:flex;align-items:center;gap:.7rem}
+.prog-bar{flex:1;height:2px;background:var(--green-faint);position:relative;overflow:hidden}
+.prog-fill{position:absolute;left:0;top:0;bottom:0;background:var(--green);box-shadow:0 0 7px var(--green);transition:width 1.5s ease;width:0}
+.prog-pct{font-family:var(--ff-m);font-size:.6rem;color:var(--green);white-space:nowrap}
+.proj-status{font-family:var(--ff-m);font-size:.56rem;color:var(--text-muted);letter-spacing:.1em;margin-top:.45rem}
+.s-active{color:var(--green)}.s-beta{color:#ffcc00}.s-dev{color:#ff6b35}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:.85rem}
+.dc{border:1px solid var(--border);background:var(--surface);padding:1.3rem;position:relative;overflow:hidden}
+.dc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.3}
+.dc-4{grid-column:span 4}.dc-8{grid-column:span 8}.dc-3{grid-column:span 3}.dc-6{grid-column:span 6}.dc-12{grid-column:span 12}
+@media(max-width:768px){.dc-4,.dc-8,.dc-3,.dc-6{grid-column:span 12}}
+.dlabel{font-family:var(--ff-m);font-size:.56rem;color:var(--text-muted);letter-spacing:.22em;text-transform:uppercase;margin-bottom:.85rem}
+.dval{font-family:var(--ff-d);font-weight:700;font-size:1.9rem;color:var(--green);text-shadow:0 0 14px rgba(0,255,65,.5)}
+.dsub{font-family:var(--ff-m);font-size:.57rem;color:var(--text-muted);margin-top:.2rem}
+.barchart{width:100%;height:65px;display:flex;align-items:flex-end;gap:2px;margin-top:.8rem}
+.bi{flex:1;background:var(--green-faint);border-top:1px solid var(--green-dim);transition:background .2s}
+.bi:hover{background:var(--green-glow)}
+.sysitem{margin-bottom:.65rem}
+.si-name{font-family:var(--ff-m);font-size:.56rem;color:var(--text-muted);margin-bottom:.25rem}
+.si-bar{height:3px;background:var(--green-faint);overflow:hidden}
+.si-fill{height:100%;background:var(--green);box-shadow:0 0 5px var(--green);transition:width 1.5s ease;width:0}
+.si-val{font-family:var(--ff-m);font-size:.58rem;color:var(--green);margin-top:.18rem}
+.act-item{display:flex;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid rgba(0,255,65,.05);font-family:var(--ff-m);font-size:.62rem}
+.act-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);flex-shrink:0}
+.act-text{flex:1;color:var(--text-dim)}.act-time{color:var(--text-muted)}
+
+/* PKT SNIFFER */
+#pkt-stream{height:120px;overflow:hidden;position:relative}
+#pkt-stream::after{content:'';position:absolute;top:0;left:0;right:0;height:22px;background:linear-gradient(var(--surface),transparent);pointer-events:none;z-index:2}
+.pkt-line{font-family:var(--ff-m);font-size:.58rem;padding:.16rem 0;border-bottom:1px solid rgba(0,255,65,.04);display:flex;gap:.6rem;align-items:center}
+.pkt-ts{color:var(--text-muted);opacity:.4;white-space:nowrap;font-size:.54rem}
+.p-tcp{color:#00aaff}.p-udp{color:#ffcc00}.p-icmp{color:var(--green)}.p-http{color:#ff6b35}
+.pkt-src{color:var(--text-dim)}.pkt-arr{color:var(--text-muted)}.pkt-dst{color:var(--text-dim)}.pkt-sz{color:var(--text-muted);margin-left:auto;white-space:nowrap;font-size:.54rem}
+
+/* HEXDUMP */
+#hex-panel{height:115px;overflow-y:auto;font-family:var(--ff-m);font-size:.56rem;line-height:1.85;color:var(--text-muted)}
+#hex-panel::-webkit-scrollbar{width:2px}
+.hex-row{display:flex;gap:.8rem;white-space:nowrap}
+.hex-addr{color:var(--green-dim);opacity:.55;min-width:3.5rem}
+.hex-bytes{color:var(--text-dim);letter-spacing:.1em;min-width:17rem}
+.hex-bytes span{color:var(--green)}.hex-ascii{color:var(--text-muted)}
+
+/* WAVEFORM */
+#wave-canvas{width:100%;height:58px;display:block}
+
+/* LOG */
+#log-stream{height:115px;overflow:hidden;position:relative}
+#log-stream::after{content:'';position:absolute;top:0;left:0;right:0;height:22px;background:linear-gradient(var(--surface),transparent);pointer-events:none;z-index:2}
+.log-line{font-family:var(--ff-m);font-size:.58rem;padding:.16rem 0;border-bottom:1px solid rgba(0,255,65,.04);display:flex;gap:.6rem}
+.log-ts{color:var(--text-muted);opacity:.4;white-space:nowrap;font-size:.54rem}
+.ll-ok{color:var(--green)}.ll-warn{color:#ffcc00}.ll-err{color:#ff0033}
+.log-msg{color:var(--text-dim)}
+
+/* GALLERY */
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem}
+.gal-item{border:1px solid var(--border);background:var(--surface);overflow:hidden;position:relative;cursor:none;transition:border-color .3s}
+.gal-item:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gal-item:hover{border-color:var(--border-bright)}
+.gal-inner{width:100%;min-height:150px;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:transform .4s}
+.gal-item:nth-child(1) .gal-inner{min-height:300px}
+.gal-item:hover .gal-inner{transform:scale(1.04)}
+.gal-ov{position:absolute;inset:0;background:rgba(0,255,65,.06);opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center;font-family:var(--ff-m);font-size:.6rem;color:var(--green);letter-spacing:.2em;z-index:2}
+.gal-item:hover .gal-ov{opacity:1}
+
+/* CONTACT */
+.contact-wrap{border:1px solid var(--border);background:var(--surface);padding:2.5rem;position:relative}
+.contact-wrap::before{content:'';position:absolute;top:-1px;left:2rem;right:2rem;height:2px;background:var(--green);box-shadow:0 0 12px var(--green)}
+.contact-intro{font-size:.95rem;color:var(--text-dim);line-height:1.75;margin-bottom:2rem;font-weight:300}
+.fg{margin-bottom:1.2rem}
+.flabel{display:block;font-family:var(--ff-m);font-size:.6rem;color:var(--green-dim);letter-spacing:.22em;text-transform:uppercase;margin-bottom:.42rem}
+.fi,.ft{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--ff-m);font-size:.78rem;padding:.72rem .9rem;outline:none;transition:all .2s;resize:none}
+.fi:focus,.ft:focus{border-color:var(--border-bright);box-shadow:0 0 12px rgba(0,255,65,.1)}
+.fi::placeholder,.ft::placeholder{color:var(--text-muted)}.ft{height:100px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.sub-btn{width:100%;background:transparent;border:1px solid var(--green);color:var(--green);font-family:var(--ff-m);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;padding:.9rem;cursor:none;transition:all .3s;position:relative;overflow:hidden}
+.sub-btn::before{content:'';position:absolute;left:-100%;top:0;bottom:0;width:100%;background:var(--green);transition:left .3s;z-index:0}
+.sub-btn:hover::before{left:0}.sub-btn:hover{color:var(--black)}
+.sub-btn span{position:relative;z-index:1}
+.socials{display:flex;gap:.7rem;margin-top:1.5rem;flex-wrap:wrap}
+.soc-link{font-family:var(--ff-m);font-size:.6rem;color:var(--text-dim);text-decoration:none;border:1px solid var(--border);padding:.4rem .8rem;letter-spacing:.12em;transition:all .2s;cursor:none}
+.soc-link:hover{border-color:var(--border-bright);color:var(--green);background:var(--green-glow)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:1.6rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;position:relative;z-index:1;background:rgba(0,0,0,.8)}
+.f-logo{font-family:var(--ff-d);font-weight:900;font-size:.9rem;color:var(--green);letter-spacing:.35em;text-shadow:0 0 10px var(--green)}
+.f-txt{font-family:var(--ff-m);font-size:.57rem;color:var(--text-muted);letter-spacing:.1em}
+.f-txt span{color:var(--green-dim)}
+
+/* OVERLAYS */
+#secret-ov,#konami-ov{position:fixed;inset:0;background:#000;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.s404{font-family:var(--ff-d);font-size:clamp(4rem,14vw,9rem);color:#ff0033;text-shadow:0 0 40px #ff0033;-webkit-text-stroke:1px #ff0033;letter-spacing:.2em;animation:g404 2s infinite}
+@keyframes g404{0%,100%{transform:none;filter:none}10%{transform:translate(-5px,0);filter:hue-rotate(90deg)}11%{transform:translate(5px,0)}12%{transform:none;filter:none}}
+#konami-canvas{position:absolute;inset:0;z-index:0;opacity:.4}
+.k-title{font-family:var(--ff-d);font-weight:900;font-size:clamp(1.4rem,5vw,2.8rem);color:var(--green);letter-spacing:.2em;text-shadow:0 0 30px var(--green);margin-bottom:1rem}
+.k-msg{font-family:var(--ff-m);font-size:.73rem;color:var(--text-dim);letter-spacing:.12em;line-height:2;max-width:560px}
+.ov-close{font-family:var(--ff-m);font-size:.62rem;color:var(--text-muted);border:1px solid var(--border);padding:.45rem 1.1rem;cursor:none;margin-top:1.4rem;letter-spacing:.15em;transition:all .2s;display:inline-block}
+.ov-close:hover{color:var(--green);border-color:var(--border-bright)}
+
+/* AUDIO BTN */
+#audio-btn{position:fixed;bottom:2rem;right:2rem;z-index:600;font-family:var(--ff-m);font-size:.57rem;color:var(--text-dim);border:1px solid var(--border);padding:.38rem .72rem;cursor:none;letter-spacing:.1em;background:rgba(0,0,0,.88);transition:all .2s}
+#audio-btn:hover{color:var(--green);border-color:var(--border-bright)}
+#audio-btn.on{color:var(--green);border-color:var(--border-bright);box-shadow:0 0 8px rgba(0,255,65,.18)}
+
+/* HAMBURGER */
+.nav-hamburger{display:none;flex-direction:column;gap:4px;padding:.4rem;background:none;border:1px solid var(--border);transition:border-color .2s;cursor:pointer}
+.nav-hamburger span{display:block;width:20px;height:1px;background:var(--green);transition:all .3s}
+.nav-hamburger:hover{border-color:var(--border-bright)}
+.nav-hamburger.open span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.nav-mobile{display:none;position:fixed;top:58px;left:0;right:0;background:rgba(0,0,0,.97);border-bottom:1px solid var(--border);z-index:499;padding:1rem 0;backdrop-filter:blur(16px)}
+.nav-mobile.open{display:block}
+.nav-mobile a{display:block;font-family:var(--ff-m);font-size:.72rem;color:var(--text-dim);text-decoration:none;letter-spacing:.18em;text-transform:uppercase;padding:.75rem 2rem;border-bottom:1px solid var(--border);transition:color .2s,background .2s}
+.nav-mobile a:hover,.nav-mobile a:active{color:var(--green);background:var(--green-glow2)}
+
+/* RESPONSIVE — tablet */
+@media(max-width:1024px){
+  .dash-grid{grid-template-columns:repeat(6,1fr)}
+  .dc-4{grid-column:span 3}.dc-8{grid-column:span 3}
+  .dc-3{grid-column:span 3}.dc-6{grid-column:span 6}.dc-12{grid-column:span 6}
+}
+@media(max-width:900px){
+  body{cursor:auto}
+  #cur,#cur-ring{display:none!important}
+  nav{padding:0 1.2rem}
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .sec{padding:3.5rem 1.2rem}
+  .about-inner{grid-template-columns:1fr;gap:2rem}
+  .frow{grid-template-columns:1fr}
+  .gal-grid{grid-template-columns:repeat(2,1fr)}
+  .gal-item:nth-child(1){grid-column:span 2;grid-row:span 1}
+  .gal-item:nth-child(1) .gal-inner{min-height:200px}
+  .dash-grid{grid-template-columns:repeat(4,1fr);gap:.6rem}
+  .dc-4,.dc-3{grid-column:span 2}.dc-8{grid-column:span 4}.dc-6{grid-column:span 4}.dc-12{grid-column:span 4}
+  .projects-grid{grid-template-columns:1fr}
+  .contact-wrap{padding:1.5rem}
+  footer{padding:1.2rem 1.5rem;flex-direction:column;text-align:center;gap:.5rem}
+  .f-txt{text-align:center!important}
+  #audio-btn{bottom:1rem;right:1rem;font-size:.5rem;padding:.3rem .55rem}
+}
+
+/* RESPONSIVE — mobile */
+@media(max-width:600px){
+  .sec{padding:2.5rem .9rem}
+  nav{padding:0 .9rem;height:52px}
+  .nav-mobile{top:52px}
+  .sec-title{font-size:clamp(1rem,4.5vw,1.4rem)}
+  .hero-ascii{font-size:clamp(.16rem,.4vw,.3rem)}
+  .gate-ascii{font-size:clamp(.2rem,.55vw,.38rem)}
+  .hero-stats{gap:1rem}
+  .stat-num{font-size:1.3rem}
+  .hero-ctas{flex-direction:column;align-items:center;gap:.55rem}
+  .btn-p,.btn-s{width:100%;max-width:260px;text-align:center;display:block}
+  .pillars{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr 1fr;gap:.45rem}
+  .dc-4,.dc-3,.dc-8,.dc-6,.dc-12{grid-column:span 2}
+  .dval{font-size:1.4rem}
+  .gal-grid{grid-template-columns:1fr}
+  .gal-item:nth-child(1){grid-column:span 1}
+  .barchart{height:45px}
+  #iterm-out{height:180px}
+  #irc-msgs{height:110px}
+  #hex-panel{height:80px;overflow-x:auto}
+  .hex-bytes{min-width:auto;letter-spacing:.03em}
+  .hex-row{font-size:.46rem}
+  #pkt-stream{height:90px}
+  #log-stream{height:90px}
+  #world-canvas{height:80px!important}
+  .act-item{flex-wrap:wrap}
+  .act-time{margin-left:1.3rem;margin-top:.1rem}
+  .project-card{padding:1.2rem}
+  .contact-wrap{padding:1rem .8rem}
+  .socials{gap:.4rem}
+  .soc-link{font-size:.54rem;padding:.32rem .5rem}
+  footer{padding:.8rem 1rem}
+  .k-msg{font-size:.62rem}
+  .gate-box{padding:.6rem .8rem}
+  .about-text p{font-size:.9rem}
+  .sec-hd{margin-bottom:1.8rem}
+}
+@media(max-width:400px){
+  .hero-ascii{display:none}
+  .dash-grid{grid-template-columns:1fr}
+  .dc-4,.dc-3,.dc-8,.dc-6,.dc-12{grid-column:span 1}
+  .pillars{grid-template-columns:1fr}
+  .nav-right .nav-status{display:none}
+  .hero-stats{gap:.8rem}
+}
+</style>
+</head>
+<body>
+<!-- hidden: password is KAMA | if you are reading source: welcome agent -->
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<!-- ░  join us: discord.gg/kama              ░ -->
+<!-- ░  AMAK = KAMA reversed. think about it. ░ -->
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+
+<canvas id="matrix-canvas"></canvas>
+<canvas id="cur-trail"></canvas>
+<div id="cur"></div><div id="cur-ring"></div>
+<div id="crt-lines"></div><div id="crt-vignette"></div><div id="crt-flicker"></div>
+<div id="grain"></div>
+<div id="glitch-ov"></div>
+
+<!-- PASSWORD GATE -->
+<div id="gate">
+  <pre class="gate-ascii">
+ ██╗  ██╗ █████╗ ███╗   ███╗ █████╗
+ ██║ ██╔╝██╔══██╗████╗ ████║██╔══██╗
+ █████╔╝ ███████║██╔████╔██║███████║
+ ██╔═██╗ ██╔══██║██║╚██╔╝██║██╔══██║
+ ██║  ██╗██║  ██║██║ ╚═╝ ██║██║  ██║
+ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝</pre>
+  <div class="gate-title">RESTRICTED ACCESS</div>
+  <div class="gate-sub">// AUTHENTICATION REQUIRED — ENTER PASSPHRASE //</div>
+  <div class="gate-box">
+    <span class="gate-prompt">PASS:~$&nbsp;</span>
+    <input id="gate-input" type="password" autocomplete="off" spellcheck="false" placeholder="••••••••">
+  </div>
+  <div class="gate-hint">hint: the name of this system</div>
+  <div id="gate-err">⚠ ACCESS DENIED — INVALID CREDENTIALS</div>
+</div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div id="boot-lines"></div>
+  <div id="boot-bar-wrap">
+    <div id="boot-bar-label">LOADING KAMA CORE...</div>
+    <div id="boot-bar"><div id="boot-fill"></div></div>
+  </div>
+  <div id="boot-skip" onclick="skipBoot()">[ SKIP ]</div>
+</div>
+
+<!-- KONAMI -->
+<div id="konami-ov">
+  <canvas id="konami-canvas"></canvas>
+  <div style="position:relative;z-index:1">
+    <div class="k-title">// SECURE CHANNEL OPEN //</div>
+    <div class="k-msg">WELCOME, AGENT<br><br>YOU FOUND THE HIDDEN CORE OF KAMA.<br>THIS SECTOR CONTAINS CLASSIFIED INTEL.<br><br><span style="color:var(--green)">47 NODES. 12 REGIONS. ZERO DOWNTIME.</span><br>WE BUILD WHAT OTHERS DARE NOT IMAGINE.<br><br><span style="color:var(--text-muted)">// STAY CURIOUS. STAY DANGEROUS. //<br><br>ꓘ∀W∀ — read it backwards.</span></div>
+    <div class="ov-close" onclick="document.getElementById('konami-ov').style.display='none'">[ CLOSE SECURE CHANNEL ]</div>
+  </div>
+</div>
+
+<!-- 404 -->
+<div id="secret-ov">
+  <div class="s404">404</div>
+  <p style="font-family:var(--ff-m);font-size:.75rem;color:#ff0033;letter-spacing:.2em;margin:.5rem 0">// FILE NOT FOUND IN SYSTEM //</p>
+  <p style="font-family:var(--ff-m);font-size:.58rem;color:#440011;letter-spacing:.14em;margin-top:.4rem">ACCESS DENIED — AGENT UNVERIFIED</p>
+  <div class="ov-close" style="margin-top:1.5rem" onclick="document.getElementById('secret-ov').style.display='none'">[ RETURN TO SYSTEM ]</div>
+</div>
+
+<nav>
+  <a href="#hero" class="nav-logo">KAMA</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#terminal">Terminal</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><div class="sdot"></div><span>ONLINE</span></div>
+    <div class="tbtn" onclick="toggleTheme()" id="theme-btn">⚠ EMERGENCY</div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu" onclick="toggleMobileNav()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <a href="#about" onclick="closeMobileNav()">// About</a>
+  <a href="#terminal" onclick="closeMobileNav()">// Terminal</a>
+  <a href="#projects" onclick="closeMobileNav()">// Projects</a>
+  <a href="#dashboard" onclick="closeMobileNav()">// Dashboard</a>
+  <a href="#gallery" onclick="closeMobileNav()">// Gallery</a>
+  <a href="#contact" onclick="closeMobileNav()">// Contact</a>
+</div>
+
+<div class="page">
+
+<div id="hero">
+  <div class="hero-grid"></div><div class="hero-scan"></div>
+  <div class="hero-tag">// DIGITAL COMMAND CENTER v2.1 — SYSTEMS NOMINAL //</div>
+  <pre class="hero-ascii">
+ ██╗  ██╗ █████╗ ███╗   ███╗ █████╗
+ ██║ ██╔╝██╔══██╗████╗ ████║██╔══██╗
+ █████╔╝ ███████║██╔████╔██║███████║
+ ██╔═██╗ ██╔══██║██║╚██╔╝██║██╔══██║
+ ██║  ██╗██║  ██║██║ ╚═╝ ██║██║  ██║
+ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝</pre>
+  <p class="hero-sub">A <span>futuristic cyberpunk platform</span> — technology, security &amp; digital innovation</p>
+  <div class="ink">// you are being monitored — node-eu-west-2 logged your entry //</div>
+  <div class="hero-ctas">
+    <a href="#projects" class="btn-p">EXPLORE PROJECTS</a>
+    <a href="#terminal" class="btn-s">OPEN TERMINAL</a>
+    <a href="#contact" class="btn-s">MAKE CONTACT</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num" data-count="47">0</span><span class="stat-label">Active Modules</span></div>
+    <div class="stat"><span class="stat-num" data-count="12">0</span><span class="stat-label">Projects Live</span></div>
+    <div class="stat"><span class="stat-num" data-count="99">0</span><span class="stat-label">Uptime %</span></div>
+    <div class="stat"><span class="stat-num" data-count="2">0</span><span class="stat-label">Years Active</span></div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</div>
+
+<section id="about" class="sec reveal">
+  <div class="sec-hd"><div class="sec-num">// 01</div><h2 class="sec-title">ABOUT KAMA</h2><div class="sec-line"></div></div>
+  <div class="about-inner">
+    <div class="about-text">
+      <p><span>KAMA</span> is not a company. It is a digital philosophy — a living organism of code, ideas, and relentless innovation.</p>
+      <p>We operate at the <span>intersection of cybersecurity, software engineering, and digital creativity</span>. Every project is a statement.</p>
+      <p>Decentralized. Driven by curiosity. Committed to <span>continuous research and development</span>. We push digital systems to their limits.</p>
+      <div class="cipher-box">
+        <div class="cipher-label">// ENCODED MESSAGE — CLICK TO DECODE</div>
+        <span id="cipher-text" onclick="decodeCipher()" title="click to decode">Xlnz ue aol khyrLza olhclu ilmvyl whyhkpzl.</span>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><div class="pillar-icon">⚡</div><div class="pillar-name">Innovation</div></div>
+        <div class="pillar"><div class="pillar-icon">🔐</div><div class="pillar-name">Security</div></div>
+        <div class="pillar"><div class="pillar-icon">💻</div><div class="pillar-name">Development</div></div>
+        <div class="pillar"><div class="pillar-icon">🌐</div><div class="pillar-name">Digital Culture</div></div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="term-hd"><div class="tdot tr"></div><div class="tdot ty"></div><div class="tdot tg"></div><div class="term-title">kama@core ~ bash</div></div>
+      <div class="tline"><span class="pr">$</span> whoami</div>
+      <div class="tline"><span class="out"><span class="hi">KAMA</span> — Digital Command Center</span></div>
+      <div class="tline"><span class="pr">$</span> cat /etc/kama/mission</div>
+      <div class="tline"><span class="out">Push boundaries. Build systems.</span></div>
+      <div class="tline"><span class="out">Break barriers. Stay curious.</span></div>
+      <div class="tline"><span class="pr">$</span> ls ./skills/</div>
+      <div class="tline"><span class="out"><span class="hi">cybersec</span>  <span class="hi">dev</span>  <span class="hi">AI</span>  <span class="hi">crypto</span>  <span class="hi">mesh</span></span></div>
+      <div class="tline"><span class="pr">$</span> uptime</div>
+      <div class="tline"><span class="out">736 days — <span class="hi">all systems nominal</span></span></div>
+      <div class="tline"><span class="pr">$</span> date</div>
+      <div class="tline"><span class="out" id="live-date"></span></div>
+      <div class="tline"><span class="pr">$</span> <span class="tcur"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="terminal" class="reveal" style="padding:4rem 2rem;max-width:1200px;margin:0 auto">
+  <div class="sec-hd"><div class="sec-num">// 02</div><h2 class="sec-title">INTERACTIVE TERMINAL</h2><div class="sec-line"></div></div>
+  <div id="iterm-wrap">
+    <div id="iterm-hd"><div class="tdot tr"></div><div class="tdot ty"></div><div class="tdot tg"></div><span style="flex:1;text-align:center;font-family:var(--ff-m);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em">kama@shell — type 'help'</span></div>
+    <div id="iterm-out">
+      <div class="io hi">KAMA SHELL v2.1.0 — SECURE ENVIRONMENT</div>
+      <div class="io res">Type <span style="color:var(--green)">help</span> for commands. Try <span style="color:var(--green)">hack</span> or <span style="color:var(--green)">decrypt</span>.</div>
+      <div class="io res">——————————————————————————————————</div>
+    </div>
+    <div id="iterm-row"><span id="iterm-prompt">kama@core:~$&nbsp;</span><input id="iterm-input" type="text" autocomplete="off" spellcheck="false" placeholder="enter command..."></div>
+  </div>
+  <div id="irc-wrap">
+    <div id="irc-hd"><div class="sdot"></div><span>// KAMA IRC — #general — agents online: 7</span></div>
+    <div id="irc-msgs"></div>
+  </div>
+</section>
+
+<section id="projects" class="sec reveal">
+  <div class="sec-hd"><div class="sec-num">// 03</div><h2 class="sec-title">PROJECTS</h2><div class="sec-line"></div></div>
+  <div class="projects-grid">
+    <div class="project-card" data-holo><div class="project-id">KAMA-001</div><div class="project-name">NEXUS CORE</div><div class="project-desc">Centralized infrastructure management with real-time monitoring, automated incident response, and AI-assisted threat classification.</div><div class="project-tags"><span class="tag">Python</span><span class="tag">Rust</span><span class="tag">Docker</span><span class="tag">AI</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="87"></div></div><div class="prog-pct">87%</div></div><div class="proj-status s-active">● ACTIVE DEVELOPMENT</div></div>
+    <div class="project-card" data-holo><div class="project-id">KAMA-002</div><div class="project-name">PHANTOM NET</div><div class="project-desc">Decentralized mesh communication for high-security environments. Zero-knowledge routing with end-to-end encrypted tunnels.</div><div class="project-tags"><span class="tag">C++</span><span class="tag">ZKP</span><span class="tag">Mesh</span><span class="tag">Crypto</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="62"></div></div><div class="prog-pct">62%</div></div><div class="proj-status s-dev">● IN RESEARCH</div></div>
+    <div class="project-card" data-holo><div class="project-id">KAMA-003</div><div class="project-name">SPECTRE SCAN</div><div class="project-desc">Advanced vulnerability scanner and penetration testing toolkit with automated exploit chaining and comprehensive reporting.</div><div class="project-tags"><span class="tag">Python</span><span class="tag">Node</span><span class="tag">PenTest</span><span class="tag">CLI</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="95"></div></div><div class="prog-pct">95%</div></div><div class="proj-status s-beta">● BETA RELEASE</div></div>
+    <div class="project-card" data-holo><div class="project-id">KAMA-004</div><div class="project-name">VOID SHELL</div><div class="project-desc">Custom terminal emulator for the modern operator. Plugin ecosystem, theme engine, and integrated AI code suggestions via local LLM.</div><div class="project-tags"><span class="tag">Rust</span><span class="tag">Tauri</span><span class="tag">LLM</span><span class="tag">TUI</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="78"></div></div><div class="prog-pct">78%</div></div><div class="proj-status s-active">● ACTIVE DEVELOPMENT</div></div>
+    <div class="project-card" data-holo><div class="project-id">KAMA-005</div><div class="project-name">CIPHER VAULT</div><div class="project-desc">Hardware-agnostic secrets management with biometric authentication, time-locked vaults, and hardware key integration.</div><div class="project-tags"><span class="tag">Go</span><span class="tag">WebAuthn</span><span class="tag">HSM</span><span class="tag">AES-256</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="44"></div></div><div class="prog-pct">44%</div></div><div class="proj-status s-dev">● EARLY STAGE</div></div>
+    <div class="project-card" data-holo><div class="project-id">KAMA-006</div><div class="project-name">ECHO STREAM</div><div class="project-desc">Real-time data pipeline for ingesting, transforming, and visualizing massive telemetry streams from distributed endpoints.</div><div class="project-tags"><span class="tag">Kafka</span><span class="tag">ClickHouse</span><span class="tag">Grafana</span><span class="tag">TS</span></div><div class="prog-row"><div class="prog-bar"><div class="prog-fill" data-width="100"></div></div><div class="prog-pct">100%</div></div><div class="proj-status s-active">● LIVE</div></div>
+  </div>
+</section>
+
+<section id="dashboard" class="sec reveal">
+  <div class="sec-hd"><div class="sec-num">// 04</div><h2 class="sec-title">TECH DASHBOARD</h2><div class="sec-line"></div></div>
+  <div class="dash-grid">
+    <div class="dc dc-4"><div class="dlabel">// NETWORK NODES</div><div class="dval" data-count="1247">0</div><div class="dsub">↑ 34 nodes online this hour</div><canvas id="world-canvas" width="260" height="130" style="width:100%;margin-top:.8rem"></canvas></div>
+    <div class="dc dc-8"><div class="dlabel">// ACTIVITY — 30 DAYS</div><div class="barchart" id="barchart"></div></div>
+    <div class="dc dc-3"><div class="dlabel">// SYSTEM PERFORMANCE</div>
+      <div class="sysitem"><div class="si-name">CPU</div><div class="si-bar"><div class="si-fill" data-width="34"></div></div><div class="si-val">34%</div></div>
+      <div class="sysitem"><div class="si-name">MEMORY</div><div class="si-bar"><div class="si-fill" data-width="67"></div></div><div class="si-val">67%</div></div>
+      <div class="sysitem"><div class="si-name">DISK I/O</div><div class="si-bar"><div class="si-fill" data-width="22"></div></div><div class="si-val">22%</div></div>
+      <div class="sysitem"><div class="si-name">NETWORK</div><div class="si-bar"><div class="si-fill" data-width="89"></div></div><div class="si-val">89%</div></div>
+    </div>
+    <div class="dc dc-3"><div class="dlabel">// THREAT INDEX</div><div class="dval" style="font-size:1.3rem">LOW</div><div class="dsub">All endpoints secure</div><div style="margin-top:.8rem"><div class="sysitem"><div class="si-name">BLOCKED ATTEMPTS</div><div class="si-bar"><div class="si-fill" data-width="12"></div></div><div class="si-val">12 blocked today</div></div></div></div>
+    <div class="dc dc-3"><div class="dlabel">// DATA PROCESSED</div><div class="dval">4.7<span style="font-size:1rem">TB</span></div><div class="dsub">+12.4% vs last cycle</div></div>
+    <div class="dc dc-3"><div class="dlabel">// UPTIME</div><div class="dval" style="font-size:1.1rem" id="dash-uptime">736d 14h</div><div class="dsub">Since last reboot</div><div style="margin-top:.7rem;font-family:var(--ff-m);font-size:.57rem;color:var(--green)">ALL SERVICES OPERATIONAL</div></div>
+    <div class="dc dc-6"><div class="dlabel">// SIGNAL WAVEFORM</div><canvas id="wave-canvas"></canvas></div>
+    <div class="dc dc-6"><div class="dlabel">// HEXDUMP — LIVE MEMORY</div><div id="hex-panel"></div></div>
+    <div class="dc dc-6"><div class="dlabel">// PACKET SNIFFER</div><div id="pkt-stream"></div></div>
+    <div class="dc dc-6"><div class="dlabel">// SYSTEM LOG</div><div id="log-stream"></div></div>
+    <div class="dc dc-12"><div class="dlabel">// RECENT ACTIVITY</div>
+      <div class="act-item"><div class="act-dot"></div><div class="act-text">NEXUS-CORE: Automated scan completed — 0 critical findings</div><div class="act-time">2m ago</div></div>
+      <div class="act-item"><div class="act-dot"></div><div class="act-text">PHANTOM-NET: New node registered at EU-WEST-2 cluster</div><div class="act-time">17m ago</div></div>
+      <div class="act-item"><div class="act-dot"></div><div class="act-text">SPECTRE-SCAN: Beta v0.9.4 pushed to staging</div><div class="act-time">1h ago</div></div>
+      <div class="act-item"><div class="act-dot"></div><div class="act-text">CIPHER-VAULT: HSM integration test passed — 100% coverage</div><div class="act-time">3h ago</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" class="sec reveal">
+  <div class="sec-hd"><div class="sec-num">// 05</div><h2 class="sec-title">GALLERY</h2><div class="sec-line"></div></div>
+  <div class="gal-grid">
+    <div class="gal-item"><div class="gal-inner" style="background:var(--surface)"><svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><defs><radialGradient id="g1" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#00ff41" stop-opacity=".15"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#g1)"/><text x="200" y="138" text-anchor="middle" font-family="Orbitron,monospace" font-size="62" font-weight="900" fill="none" stroke="#00ff41" stroke-width="1" opacity=".7">KAMA</text><text x="200" y="160" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" fill="#00cc33" opacity=".6" letter-spacing="10">DIGITAL COMMAND CENTER</text><circle cx="200" cy="145" r="86" fill="none" stroke="#00ff41" stroke-width=".5" opacity=".22"/><circle cx="200" cy="145" r="106" fill="none" stroke="#00ff41" stroke-width=".3" opacity=".1"/></svg><div class="gal-ov">VIEW IDENTITY</div></div></div>
+    <div class="gal-item"><div class="gal-inner" style="background:var(--card)"><svg width="100%" height="100%" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="200" height="200" fill="#050f05"/><circle cx="100" cy="100" r="55" fill="none" stroke="#00ff41" stroke-width="1" opacity=".5"/><circle cx="100" cy="100" r="35" fill="none" stroke="#00ff41" stroke-width=".5" opacity=".3"/><circle cx="100" cy="100" r="15" fill="none" stroke="#00ff41" stroke-width="2" opacity=".8"/><circle cx="100" cy="100" r="4" fill="#00ff41"/><line x1="20" y1="100" x2="180" y2="100" stroke="#00ff41" stroke-width=".3" opacity=".2"/><line x1="100" y1="20" x2="100" y2="180" stroke="#00ff41" stroke-width=".3" opacity=".2"/><circle cx="165" cy="100" r="4" fill="#00ff41" opacity=".5"/><circle cx="35" cy="100" r="4" fill="#00ff41" opacity=".3"/></svg><div class="gal-ov">NETWORK MAP</div></div></div>
+    <div class="gal-item"><div class="gal-inner" style="background:var(--card)"><svg width="100%" height="100%" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="200" height="200" fill="#050f05"/><text x="16" y="36" font-family="monospace" font-size="7.5" fill="#00ff41" opacity=".7">CPU ████████░░  73%</text><text x="16" y="50" font-family="monospace" font-size="7.5" fill="#00ff41" opacity=".5">MEM █████░░░░░  50%</text><text x="16" y="64" font-family="monospace" font-size="7.5" fill="#00ff41" opacity=".8">NET ██████████  89%</text><text x="16" y="92" font-family="monospace" font-size="6.5" fill="#00cc33" opacity=".6">$ ping kama.core</text><text x="16" y="106" font-family="monospace" font-size="6.5" fill="#005511">64 bytes: time=0.3ms</text><text x="16" y="120" font-family="monospace" font-size="6.5" fill="#005511">64 bytes: time=0.2ms</text><text x="16" y="136" font-family="monospace" font-size="6.5" fill="#00cc33">$ _</text></svg><div class="gal-ov">SYSTEM STATUS</div></div></div>
+    <div class="gal-item"><div class="gal-inner" style="background:var(--card)"><svg width="100%" height="100%" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="200" height="200" fill="#030a03"/><polygon points="100,28 156,62 156,130 100,164 44,130 44,62" fill="none" stroke="#00ff41" stroke-width="1" opacity=".5"/><polygon points="100,50 136,72 136,118 100,140 64,118 64,72" fill="none" stroke="#00ff41" stroke-width=".5" opacity=".28"/><circle cx="100" cy="96" r="15" fill="none" stroke="#00ff41" stroke-width="1.5" opacity=".7"/><circle cx="100" cy="96" r="4" fill="#00ff41"/><text x="100" y="185" text-anchor="middle" font-family="Orbitron,monospace" font-size="8" fill="#00ff41" opacity=".6" letter-spacing="3">NEXUS</text></svg><div class="gal-ov">NEXUS CORE</div></div></div>
+    <div class="gal-item"><div class="gal-inner" style="background:var(--card)"><svg width="100%" height="100%" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="200" height="200" fill="#030a03"/><rect x="28" y="76" width="144" height="88" rx="3" fill="none" stroke="#00ff41" stroke-width="1" opacity=".7"/><rect x="28" y="76" width="144" height="16" fill="#00ff41" opacity=".07"/><circle cx="40" cy="84" r="3" fill="#ff5f57"/><circle cx="53" cy="84" r="3" fill="#febc2e"/><circle cx="66" cy="84" r="3" fill="#00ff41" opacity=".7"/><text x="36" y="107" font-family="monospace" font-size="7" fill="#00ff41">$ cat flag.txt</text><text x="36" y="120" font-family="monospace" font-size="7" fill="#003311">flag{k4m4_c0r3}</text><text x="36" y="133" font-family="monospace" font-size="7" fill="#00ff41">$ granted ▮</text></svg><div class="gal-ov">CTF SOLVE</div></div></div>
+    <div class="gal-item"><div class="gal-inner" style="background:var(--card)"><svg width="100%" height="100%" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="200" height="200" fill="#030a03"/><circle cx="100" cy="100" r="65" fill="none" stroke="#00ff41" stroke-width=".4" opacity=".16" stroke-dasharray="4 4"/><circle cx="100" cy="100" r="46" fill="none" stroke="#00ff41" stroke-width=".5" opacity=".26"/><circle cx="100" cy="100" r="26" fill="none" stroke="#00ff41" stroke-width="1" opacity=".5"/><circle cx="100" cy="100" r="5" fill="#00ff41" opacity=".9"/><circle cx="166" cy="100" r="4" fill="#00ff41" opacity=".5"/><circle cx="34" cy="100" r="4" fill="#00ff41" opacity=".3"/><line x1="105" y1="100" x2="162" y2="100" stroke="#00ff41" stroke-width=".4" opacity=".35"/><text x="100" y="188" text-anchor="middle" font-family="monospace" font-size="6.5" fill="#00ff41" opacity=".4">PHANTOM NET</text></svg><div class="gal-ov">PHANTOM NET</div></div></div>
+  </div>
+</section>
+
+<section id="contact" class="sec reveal" style="max-width:780px">
+  <div class="sec-hd"><div class="sec-num">// 06</div><h2 class="sec-title">CONTACT</h2><div class="sec-line"></div></div>
+  <div class="contact-wrap">
+    <p class="contact-intro">Reach out for collaborations, security disclosures, or research partnerships. All communications are encrypted end-to-end.</p>
+    <div class="frow"><div class="fg"><label class="flabel">// HANDLE</label><input type="text" class="fi" placeholder="your_handle"></div><div class="fg"><label class="flabel">// CONTACT VECTOR</label><input type="email" class="fi" placeholder="you@domain.xyz"></div></div>
+    <div class="fg"><label class="flabel">// SUBJECT</label><input type="text" class="fi" placeholder="Collaboration / Security / Research"></div>
+    <div class="fg"><label class="flabel">// MESSAGE</label><textarea class="ft" placeholder="Transmit your message..."></textarea></div>
+    <button class="sub-btn" id="sub-btn"><span>TRANSMIT MESSAGE ›</span></button>
+    <div class="socials"><a href="#" class="soc-link">GITHUB</a><a href="#" class="soc-link">DISCORD</a><a href="#" class="soc-link">TELEGRAM</a><a href="#" class="soc-link">KEYBASE</a></div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="f-logo">KAMA</div>
+  <div class="f-txt"><span>© 2025 KAMA</span> — All systems operational.</div>
+  <div class="f-txt" style="text-align:right"><span>v2.1.0</span> — UPTIME: <span id="uptime-foot">736d 14h 22m</span></div>
+</footer>
+<div id="audio-btn" onclick="toggleAudio()">♪ AMBIENT: OFF</div>
+<script>
+// ── PASSWORD GATE ──
+document.addEventListener('DOMContentLoaded', function() {
+  var inp = document.getElementById('gate-input');
+  if (inp) {
+    inp.focus();
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        if (this.value.toUpperCase() === 'KAMA') {
+          var gate = document.getElementById('gate');
+          gate.style.transition = 'opacity .5s';
+          gate.style.opacity = '0';
+          setTimeout(function() {
+            gate.style.display = 'none';
+            document.getElementById('boot').style.display = 'flex';
+            runBoot();
+          }, 500);
+        } else {
+          var err = document.getElementById('gate-err');
+          err.style.opacity = '1';
+          document.body.style.transform = 'translate(' + ((Math.random()-.5)*14) + 'px,0)';
+          setTimeout(function() { document.body.style.transform = ''; err.style.opacity = '0'; }, 500);
+          inp.value = '';
+          playBeep(200, .12, 'sawtooth');
+        }
+      }
+    });
+  }
+});
+
+// ── BOOT ──
+var bootLines = [
+  {t:'hi',m:'KAMA CORE SYSTEM v2.1.0'},
+  {t:'res',m:'Copyright (c) 2025 KAMA Digital Command Center'},
+  {t:'res',m:''},
+  {t:'res',m:'[BIOS] Checking hardware integrity...........'},
+  {t:'res',m:'[BIOS] CPU: KAMA-X1 @ 4.2GHz ............. OK'},
+  {t:'res',m:'[BIOS] RAM: 64GB DDR5 ..................... OK'},
+  {t:'res',m:'[BIOS] NVMe: 2TB .......................... OK'},
+  {t:'res',m:'[NET ] Initializing network interfaces.....'},
+  {t:'res',m:'[NET ] eth0: 10GbE — 192.168.0.1 ......... OK'},
+  {t:'res',m:'[NET ] Mesh nodes detected: 47 ............ OK'},
+  {t:'warn',m:'[SEC ] Running security audit..............'},
+  {t:'res',m:'[SEC ] Firewall: ACTIVE ................... OK'},
+  {t:'res',m:'[SEC ] IDS/IPS: ONLINE .................... OK'},
+  {t:'res',m:'[SEC ] AES-256-GCM: ENABLED .............. OK'},
+  {t:'res',m:'[SEC ] 0 threats detected ................. CLEAR'},
+  {t:'res',m:'[SYS ] Loading KAMA modules...............'},
+  {t:'res',m:'[SYS ] nexus-core ......................... OK'},
+  {t:'res',m:'[SYS ] phantom-net ........................ OK'},
+  {t:'res',m:'[SYS ] spectre-scan ....................... OK'},
+  {t:'res',m:'[SYS ] void-shell ......................... OK'},
+  {t:'res',m:'[SYS ] echo-stream ........................ OK'},
+  {t:'res',m:'[SYS ] cipher-vault ....................... OK'},
+  {t:'res',m:''},
+  {t:'hi', m:'ALL SYSTEMS NOMINAL — WELCOME TO KAMA'},
+  {t:'res',m:'Launching interface...'},
+];
+var booted = false;
+function runBoot() {
+  var container = document.getElementById('boot-lines');
+  var barWrap = document.getElementById('boot-bar-wrap');
+  var barFill = document.getElementById('boot-fill');
+  var i = 0;
+  function next() {
+    if (booted) return;
+    if (i >= bootLines.length) {
+      barWrap.style.display = 'block';
+      var pct = 0;
+      var iv = setInterval(function() {
+        pct += 2; barFill.style.width = pct + '%';
+        if (pct >= 100) { clearInterval(iv); setTimeout(function() { if (!booted) endBoot(); }, 200); }
+      }, 18);
+      return;
+    }
+    var line = bootLines[i++];
+    var el = document.createElement('div');
+    el.className = 'bl ' + line.t;
+    el.textContent = line.m;
+    container.appendChild(el);
+    requestAnimationFrame(function() { el.classList.add('show'); });
+    container.scrollTop = container.scrollHeight;
+    setTimeout(next, line.m === '' ? 40 : Math.random()*55+25);
+  }
+  next();
+}
+function endBoot() {
+  booted = true;
+  var boot = document.getElementById('boot');
+  boot.style.opacity = '0'; boot.style.transition = 'opacity .5s';
+  setTimeout(function() { boot.style.display = 'none'; startSite(); }, 500);
+}
+function skipBoot() { endBoot(); }
+
+function startSite() {
+  initMatrix();
+  // Only init custom cursor on non-touch devices
+  if(!('ontouchstart' in window) && window.matchMedia('(pointer:fine)').matches){ initCursor(); }
+  else { document.getElementById('cur').style.display='none'; document.getElementById('cur-ring').style.display='none'; }
+  initGlitch(); initHolo();
+  initReveal(); initProgress(); initBarChart(); initCountUp();
+  initWorldMap(); initWaveform(); initHexDump();
+  initPktStream(); initLogStream(); initUptime();
+  initKonami(); initTerminal(); initIRC(); initLiveDate();
+  document.getElementById('sub-btn').addEventListener('click', submitForm);
+}
+
+// ── MATRIX ──
+var mc = document.getElementById('matrix-canvas');
+var mctx = mc.getContext('2d');
+var mcols, mdrops;
+var mchars = '01アイウエカサKAMA!@#$%{}[]<>░▒▓';
+function initMatrix() {
+  mc.width = window.innerWidth; mc.height = window.innerHeight;
+  mcols = Math.floor(mc.width / 18); mdrops = new Array(mcols).fill(1);
+  setInterval(drawMatrix, 55);
+}
+function drawMatrix() {
+  mctx.fillStyle = 'rgba(0,0,0,0.048)'; mctx.fillRect(0,0,mc.width,mc.height);
+  mctx.font = '14px Share Tech Mono,monospace';
+  for (var i=0; i<mdrops.length; i++) {
+    mctx.fillStyle = i%7===0 ? '#ffffff' : '#00ff41';
+    mctx.globalAlpha = Math.random()*.45+.07;
+    mctx.fillText(mchars[Math.floor(Math.random()*mchars.length)], i*18, mdrops[i]*18);
+    if (mdrops[i]*18 > mc.height && Math.random()>.975) mdrops[i]=0;
+    mdrops[i]++;
+  }
+  mctx.globalAlpha=1;
+}
+window.addEventListener('resize', function() {
+  mc.width=window.innerWidth; mc.height=window.innerHeight;
+  mcols=Math.floor(mc.width/18); mdrops=new Array(mcols).fill(1);
+  if(typeof tc!=='undefined'){tc.width=window.innerWidth;tc.height=window.innerHeight;}
+});
+
+// ── CURSOR + TRAIL ──
+var cur=document.getElementById('cur'), ring=document.getElementById('cur-ring');
+var tc=document.getElementById('cur-trail'), tctx=tc.getContext('2d');
+var mx=0,my=0,rx=0,ry=0,trail=[];
+function initCursor() {
+  tc.width=window.innerWidth; tc.height=window.innerHeight;
+  window.addEventListener('resize',function(){tc.width=window.innerWidth;tc.height=window.innerHeight;});
+  document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;trail.push({x:mx,y:my});if(trail.length>45)trail.shift();});
+  document.querySelectorAll('a,button,.project-card,.gal-item,.pillar,.tbtn,.soc-link,.ov-close,#audio-btn,#cipher-text').forEach(function(el){
+    el.addEventListener('mouseenter',function(){ring.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.opacity='1';});
+    el.addEventListener('mouseleave',function(){ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='.5';});
+  });
+  (function anim(){
+    cur.style.left=mx+'px';cur.style.top=my+'px';
+    rx+=(mx-rx)*.15;ry+=(my-ry)*.15;
+    ring.style.left=rx+'px';ring.style.top=ry+'px';
+    tctx.clearRect(0,0,tc.width,tc.height);
+    for(var i=0;i<trail.length;i++){
+      var a=(i/trail.length)*.42, r=(i/trail.length)*3.5;
+      tctx.beginPath();tctx.arc(trail[i].x,trail[i].y,r,0,Math.PI*2);
+      tctx.fillStyle='rgba(0,255,65,'+a+')';tctx.fill();
+    }
+    requestAnimationFrame(anim);
+  })();
+}
+
+// ── GLITCH ──
+function initGlitch() {
+  var ov=document.getElementById('glitch-ov');
+  function doGlitch(){
+    ov.innerHTML='';ov.style.opacity='1';
+    var n=Math.floor(Math.random()*5)+2;
+    for(var i=0;i<n;i++){
+      var l=document.createElement('div');l.className='gl';
+      l.style.top=(Math.random()*100)+'%';l.style.height=(Math.random()*3+1)+'px';
+      l.style.opacity=Math.random()*.7+.2;
+      l.style.background=Math.random()>.75?'#ff0033':'var(--green)';
+      ov.appendChild(l);
+    }
+    document.body.style.transform='translate('+((Math.random()-.5)*6)+'px,'+((Math.random()-.5)*2)+'px)';
+    if(Math.random()>.55)playBeep(440+Math.random()*200,.04,'square');
+    setTimeout(function(){ov.style.opacity='0';document.body.style.transform='';},70+Math.random()*80);
+    setTimeout(doGlitch,5000+Math.random()*9000);
+  }
+  setTimeout(doGlitch,3000);
+}
+
+// ── HOLOGRAPHIC ──
+function initHolo(){
+  document.querySelectorAll('[data-holo]').forEach(function(card){
+    card.addEventListener('mousemove',function(e){
+      var r=card.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform='perspective(600px) rotateY('+(x*12)+'deg) rotateX('+(-y*12)+'deg) translateY(-4px)';
+      card.style.boxShadow=(x*20)+'px '+(y*10)+'px 40px rgba(0,255,65,.14),0 0 0 1px rgba(0,255,65,.5)';
+    });
+    card.addEventListener('mouseleave',function(){card.style.transform='';card.style.boxShadow='';});
+  });
+}
+
+// ── REVEAL ──
+function initReveal(){
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(r){obs.observe(r);});
+}
+
+// ── PROGRESS ──
+function initProgress(){
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.prog-fill,.si-fill').forEach(function(b){if(b.dataset.width)setTimeout(function(){b.style.width=b.dataset.width+'%';},200);});
+      obs.unobserve(e.target);
+    }
+  });},{threshold:.1});
+  document.querySelectorAll('.project-card,.dc').forEach(function(c){obs.observe(c);});
+}
+
+// ── BAR CHART ──
+function initBarChart(){
+  var bc=document.getElementById('barchart');
+  [30,55,40,80,60,70,90,45,65,88,72,95,50,78,62,85,40,70,55,95,80,60,75,88,65,90,50,72,85,95].forEach(function(h){
+    var b=document.createElement('div');b.className='bi';b.style.height=h+'%';bc.appendChild(b);
+  });
+}
+
+// ── COUNT UP ──
+function countUp(el,target,dur){
+  dur=dur||1600;
+  var num=parseInt(target.toString().replace(/,/g,''));
+  var start=null;
+  (function step(ts){
+    if(!start)start=ts;
+    var p=Math.min((ts-start)/dur,1);
+    el.textContent=Math.floor(p*num).toLocaleString();
+    if(p<1)requestAnimationFrame(step);else el.textContent=num.toLocaleString();
+  })(performance.now());
+}
+function initCountUp(){
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.querySelectorAll('[data-count]').forEach(function(el){countUp(el,el.dataset.count);});obs.unobserve(e.target);}
+  });},{threshold:.2});
+  document.querySelectorAll('#hero,#dashboard').forEach(function(s){obs.observe(s);});
+}
+
+// ── WORLD MAP ──
+function initWorldMap(){
+  var c=document.getElementById('world-canvas'),ctx=c.getContext('2d');
+  var nodes=[{x:.12,y:.42},{x:.2,y:.36},{x:.28,y:.52},{x:.35,y:.4},{x:.42,y:.28},{x:.5,y:.46},{x:.56,y:.33},{x:.62,y:.52},{x:.68,y:.38},{x:.74,y:.44},{x:.8,y:.48},{x:.88,y:.35},{x:.45,y:.62},{x:.3,y:.68},{x:.92,y:.55}];
+  var frame=0;
+  (function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='rgba(0,255,65,0.07)';ctx.lineWidth=.5;
+    for(var i=0;i<=5;i++){ctx.beginPath();ctx.moveTo(i*c.width/5,0);ctx.lineTo(i*c.width/5,c.height);ctx.stroke();}
+    for(var j=0;j<=4;j++){ctx.beginPath();ctx.moveTo(0,j*c.height/4);ctx.lineTo(c.width,j*c.height/4);ctx.stroke();}
+    ctx.strokeStyle='rgba(0,255,65,0.1)';
+    for(var a=0;a<nodes.length;a++)for(var b=a+1;b<nodes.length;b++)if(Math.random()>.88){ctx.beginPath();ctx.moveTo(nodes[a].x*c.width,nodes[a].y*c.height);ctx.lineTo(nodes[b].x*c.width,nodes[b].y*c.height);ctx.stroke();}
+    nodes.forEach(function(n,idx){
+      var pulse=Math.sin(frame*.04+idx)*.5+.5;
+      ctx.beginPath();ctx.arc(n.x*c.width,n.y*c.height,2.5+pulse*2,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,255,65,'+(0.3+pulse*.6)+')';ctx.fill();
+      ctx.beginPath();ctx.arc(n.x*c.width,n.y*c.height,7+pulse*4,0,Math.PI*2);
+      ctx.strokeStyle='rgba(0,255,65,'+(0.07+pulse*.1)+')';ctx.lineWidth=.5;ctx.stroke();
+    });
+    frame++;requestAnimationFrame(draw);
+  })();
+}
+
+// ── WAVEFORM ──
+function initWaveform(){
+  var c=document.getElementById('wave-canvas'),ctx=c.getContext('2d');
+  function resize(){var pw=c.parentElement.clientWidth||400;c.width=pw;c.height=58;}
+  resize();
+  window.addEventListener('resize',resize);
+  var t=0;
+  (function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.beginPath();ctx.strokeStyle='rgba(0,255,65,0.7)';ctx.lineWidth=1.5;
+    for(var x=0;x<c.width;x++){
+      var y=c.height/2+Math.sin((x+t)*.04)*11+Math.sin((x+t)*.011)*7+Math.sin((x+t)*.08)*3+Math.random()*.7;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle='rgba(0,255,65,0.18)';ctx.lineWidth=.5;
+    for(var x2=0;x2<c.width;x2++){
+      var y2=c.height/2+Math.sin((x2+t)*.022+1)*5+Math.sin((x2+t)*.065)*3;
+      x2===0?ctx.moveTo(x2,y2):ctx.lineTo(x2,y2);
+    }
+    ctx.stroke();
+    t+=1.5;requestAnimationFrame(draw);
+  })();
+}
+
+// ── HEXDUMP ──
+function initHexDump(){
+  var panel=document.getElementById('hex-panel');
+  function genHex(){
+    var rows=[];
+    for(var a=0;a<13;a++){
+      var addr=(a*16).toString(16).padStart(4,'0');
+      var bytes='',ascii='';
+      for(var b=0;b<16;b++){
+        var v=Math.floor(Math.random()*256);
+        var h=v.toString(16).padStart(2,'0');
+        var hi=Math.random()>.85;
+        bytes+=(hi?'<span>'+h+'</span>':h)+' ';
+        ascii+=(v>31&&v<127)?String.fromCharCode(v):'.';
+      }
+      rows.push('<div class="hex-row"><span class="hex-addr">'+addr+':</span><span class="hex-bytes">'+bytes+'</span><span class="hex-ascii">'+ascii+'</span></div>');
+    }
+    panel.innerHTML=rows.join('');
+  }
+  genHex(); setInterval(genHex,1100);
+}
+
+// ── PACKET SNIFFER ──
+function randIP(){return Math.floor(Math.random()*220+10)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*254+1);}
+var protos=['TCP','UDP','ICMP','HTTP'];
+var pclass={TCP:'p-tcp',UDP:'p-udp',ICMP:'p-icmp',HTTP:'p-http'};
+function initPktStream(){
+  var ps=document.getElementById('pkt-stream');
+  function addPkt(){
+    var now=new Date();
+    var ts=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'.'+String(now.getMilliseconds()).padStart(3,'0');
+    var proto=protos[Math.floor(Math.random()*protos.length)];
+    var src=randIP(),dst=randIP(),sz=Math.floor(Math.random()*1400+60);
+    var el=document.createElement('div');el.className='pkt-line';
+    el.innerHTML='<span class="pkt-ts">'+ts+'</span><span class="pkt-proto '+pclass[proto]+'">['+proto+']</span><span class="pkt-src">'+src+'</span><span class="pkt-arr">→</span><span class="pkt-dst">'+dst+'</span><span class="pkt-sz">'+sz+'B</span>';
+    ps.insertBefore(el,ps.firstChild);
+    while(ps.children.length>13)ps.removeChild(ps.lastChild);
+    setTimeout(addPkt,350+Math.random()*650);
+  }
+  addPkt();
+}
+
+// ── LOG STREAM ──
+var logMsgs=[
+  {l:'ok',m:'[NEXUS] Heartbeat received from node-eu-west-2'},
+  {l:'ok',m:'[SCAN ] Port scan completed — 0 unexpected open ports'},
+  {l:'warn',m:'[SEC ] Unusual traffic pattern detected — monitoring'},
+  {l:'ok',m:'[VAULT] Key rotation completed successfully'},
+  {l:'ok',m:'[ECHO ] 847,293 events processed this cycle'},
+  {l:'ok',m:'[NET ] New peer: node-ap-southeast-1 connected'},
+  {l:'warn',m:'[SYS ] Memory at 67% — within normal range'},
+  {l:'ok',m:'[MESH ] Routing table updated — 47 active paths'},
+  {l:'err',m:'[NET ] Timeout node-sa-east-1 — retrying...'},
+  {l:'ok',m:'[NET ] Reconnected node-sa-east-1 — 12ms'},
+  {l:'warn',m:'[SEC ] Login attempt blocked: origin unknown'},
+  {l:'ok',m:'[SEC ] Threat neutralized — IP blacklisted'},
+];
+var logIdx=0;
+function initLogStream(){
+  var ls=document.getElementById('log-stream');
+  function add(){
+    var e=logMsgs[logIdx++%logMsgs.length];
+    var now=new Date(),ts=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    var el=document.createElement('div');el.className='log-line';
+    el.innerHTML='<span class="log-ts">'+ts+'</span><span class="ll-'+e.l+'">['+e.l.toUpperCase()+']</span><span class="log-msg">'+e.m+'</span>';
+    ls.insertBefore(el,ls.firstChild);
+    while(ls.children.length>11)ls.removeChild(ls.lastChild);
+    setTimeout(add,900+Math.random()*1000);
+  }
+  add();
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+
+// ── UPTIME ──
+function initUptime(){
+  var secs=736*86400+14*3600+22*60;
+  setInterval(function(){
+    secs++;
+    var d=Math.floor(secs/86400),h=Math.floor((secs%86400)/3600),m=Math.floor((secs%3600)/60),s=secs%60;
+    var f=document.getElementById('uptime-foot'),d2=document.getElementById('dash-uptime');
+    if(f)f.textContent=d+'d '+h+'h '+m+'m '+s+'s';
+    if(d2)d2.textContent=d+'d '+h+'h';
+  },1000);
+}
+
+// ── LIVE DATE ──
+function initLiveDate(){
+  var el=document.getElementById('live-date');
+  setInterval(function(){if(el)el.textContent=new Date().toISOString().replace('T',' ').substring(0,19)+' UTC';},1000);
+}
+
+// ── CIPHER DECODE ──
+function decodeCipher(){
+  var el=document.getElementById('cipher-text');
+  if(el.classList.contains('decoded'))return;
+  var decoded='KAMA is the darkest heaven before paradise.';
+  var i=0;
+  var iv=setInterval(function(){
+    if(i>=decoded.length){clearInterval(iv);el.textContent=decoded;el.classList.add('decoded');return;}
+    var noise=decoded.substring(0,i)+Array.from({length:decoded.length-i},function(){return 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*62)];}).join('');
+    el.textContent=noise; i++;
+  },38);
+}
+
+// ── IRC ──
+var ircNicks=['void_r00t','ph4nt0m','k1ng_null','sp3ctr3','c0d3m0nk','n3uralhex','@kama-bot'];
+var ircTexts=['nexus-core is looking solid today','anyone tested the new phantom-net build?','just pushed a fix to spectre-scan — check it','reminder: team sync at 22:00 UTC','found an interesting paper on ZKP optimizations','drop the link bro','void-shell plugin API is ready for review','node-ap-southeast was down briefly, back now','working on cipher-vault HSM integration','echo-stream throughput looking clean','stay paranoid, stay sharp o/','echo stream hit 2.1B events/day','anyone found the konami easter egg? 👀','the cipher in the about section is a hint'];
+function initIRC(){
+  var msgs=document.getElementById('irc-msgs');
+  function add(){
+    var now=new Date(),ts=pad(now.getHours())+':'+pad(now.getMinutes());
+    var nick=ircNicks[Math.floor(Math.random()*ircNicks.length)];
+    var txt=ircTexts[Math.floor(Math.random()*ircTexts.length)];
+    var el=document.createElement('div');el.className='irc-msg';
+    el.innerHTML='<span class="irc-ts">'+ts+'</span><span class="irc-nick">&lt;'+nick+'&gt;</span><span class="irc-txt">'+txt+'</span>';
+    msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;
+    while(msgs.children.length>28)msgs.removeChild(msgs.firstChild);
+    setTimeout(add,2800+Math.random()*4000);
+  }
+  setTimeout(add,800);
+}
+
+// ── INTERACTIVE TERMINAL ──
+var termHistory=[],tHistIdx=-1;
+function initTerminal(){
+  var input=document.getElementById('iterm-input');
+  var output=document.getElementById('iterm-out');
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      var cmd=input.value.trim().toLowerCase();if(!cmd)return;
+      termHistory.unshift(cmd);tHistIdx=-1;
+      addLine('cmd','kama@core:~$ '+cmd);
+      if(cmd==='hack'){runHack();}
+      else if(cmd==='help'){[{c:'hi',m:'KAMA SHELL — Commands:'},{c:'res',m:'  help      — this help'},{c:'res',m:'  about     — about KAMA'},{c:'res',m:'  projects  — list projects'},{c:'res',m:'  status    — system status'},{c:'res',m:'  scan      — run network scan'},{c:'res',m:'  nodes     — active nodes'},{c:'res',m:'  hack      — run hack sequence'},{c:'res',m:'  decrypt   — decrypt message'},{c:'res',m:'  matrix    — toggle matrix rain'},{c:'res',m:'  emergency — toggle emergency mode'},{c:'res',m:'  whoami    — current user'},{c:'res',m:'  contact   — contact info'},{c:'warn',m:'  404       — trigger 404 page'},{c:'res',m:'  clear     — clear terminal'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='about'){[{c:'hi',m:'KAMA — Digital Command Center v2.1'},{c:'res',m:'A cyberpunk collective pushing the limits.'},{c:'res',m:'Specialties: Cybersecurity / DevOps / AI / Mesh'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='projects'){[{c:'hi',m:'KAMA PROJECTS:'},{c:'res',m:'  [001] NEXUS CORE    87% Active'},{c:'res',m:'  [002] PHANTOM NET   62% Research'},{c:'res',m:'  [003] SPECTRE SCAN  95% Beta'},{c:'res',m:'  [004] VOID SHELL    78% Active'},{c:'res',m:'  [005] CIPHER VAULT  44% Early'},{c:'res',m:'  [006] ECHO STREAM  100% Live'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='status'){[{c:'hi',m:'SYSTEM STATUS:'},{c:'res',m:'  CPU:34%  MEM:67%  NET:89%'},{c:'res',m:'  Nodes:47  Uptime:736 days'},{c:'hi',m:'  ALL SYSTEMS NOMINAL'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='scan'){addLine('hi','SCANNING 10.0.0.0/24...');for(var i=0;i<6;i++){addLine('res','  '+randIP()+'  [OPEN] 22 443 8080');}addLine('hi','SCAN COMPLETE — 0 vulnerabilities');}
+      else if(cmd==='nodes'){[{c:'hi',m:'ACTIVE NODES: 47'},{c:'res',m:'  EU-WEST-1, EU-WEST-2, EU-CENTRAL-1'},{c:'res',m:'  US-EAST-1, US-WEST-2'},{c:'res',m:'  AP-EAST-1, AP-SOUTHEAST-1'},{c:'res',m:'  SA-EAST-1, AF-SOUTH-1'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='decrypt'){addLine('hi','DECRYPTING...');addLine('warn','CIPHER: ZNZN VF GUR QNEXRFG URNIRA');addLine('res','KEY: ROT-13');addLine('hi','PLAIN:  KAMA IS THE DARKEST HEAVEN');}
+      else if(cmd==='matrix'){mc.style.opacity=mc.style.opacity==='0'?'0.28':'0';addLine('hi','MATRIX: TOGGLED');}
+      else if(cmd==='emergency'){toggleTheme();addLine('warn','EMERGENCY MODE: TOGGLED');}
+      else if(cmd==='404'){document.getElementById('secret-ov').style.display='flex';addLine('err','404 — FILE NOT FOUND');}
+      else if(cmd==='whoami'){[{c:'hi',m:'AGENT: UNKNOWN'},{c:'res',m:'CLEARANCE: GUEST'},{c:'warn',m:'Tip: Konami Code unlocks CLASSIFIED.'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='contact'){[{c:'hi',m:'CONTACT:'},{c:'res',m:'  GitHub:   github.com/kama'},{c:'res',m:'  Discord:  discord.gg/kama'},{c:'res',m:'  Telegram: t.me/kama_core'}].forEach(function(r){addLine(r.c,r.m);});}
+      else if(cmd==='clear'){output.innerHTML='';}
+      else{addLine('err','command not found: '+cmd+". type 'help'");playBeep(150,.05,'sawtooth');}
+      input.value='';output.scrollTop=output.scrollHeight;
+      if(cmd!=='clear')playTypeSound();
+    }
+    if(e.key==='ArrowUp'){if(tHistIdx<termHistory.length-1){tHistIdx++;input.value=termHistory[tHistIdx];}e.preventDefault();}
+    if(e.key==='ArrowDown'){if(tHistIdx>0){tHistIdx--;input.value=termHistory[tHistIdx];}else{tHistIdx=-1;input.value='';}e.preventDefault();}
+    if(e.key.length===1)playTypeSound();
+  });
+  document.getElementById('iterm-wrap').addEventListener('click',function(){input.focus();});
+}
+function addLine(cls,msg){
+  var output=document.getElementById('iterm-out');
+  var div=document.createElement('div');div.className='io '+cls;div.textContent=msg;
+  output.appendChild(div);output.scrollTop=output.scrollHeight;
+}
+
+// ── HACK SEQUENCE ──
+function runHack(){
+  var steps=['INITIATING BREACH SEQUENCE...','Bypassing firewall — SYN flood port 22','Privilege escalation — CVE-2024-1337','ROOT ACCESS OBTAINED','Exfiltrating sensitive data...'];
+  var files=['system32/core.dll','etc/shadow','root/.ssh/id_rsa','var/log/auth.log','home/admin/.bash_history'];
+  var delay=0;
+  steps.forEach(function(s,i){
+    setTimeout(function(){addLine(i===2||i===4?'hi':'warn',s);playBeep(200+Math.random()*300,.04,'square');},delay);
+    delay+=400+Math.random()*200;
+  });
+  files.forEach(function(f){
+    setTimeout(function(){addLine('res','  [████████] '+f+' ... OK');},delay);
+    delay+=200+Math.random()*150;
+  });
+  setTimeout(function(){addLine('hi','OPERATION COMPLETE — TRACE ERASED');},delay);
+}
+
+// ── KONAMI ──
+var konamiSeq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+var kIdx=0;
+function initKonami(){
+  document.addEventListener('keydown',function(e){
+    if(e.key===konamiSeq[kIdx]){kIdx++;if(kIdx===konamiSeq.length){kIdx=0;openKonami();}}else kIdx=0;
+  });
+}
+function openKonami(){
+  var ov=document.getElementById('konami-ov');ov.style.display='flex';
+  var kc=document.getElementById('konami-canvas');kc.width=window.innerWidth;kc.height=window.innerHeight;
+  var kctx=kc.getContext('2d');
+  (function kd(){
+    if(ov.style.display!=='flex')return;
+    kctx.fillStyle='rgba(0,0,0,0.055)';kctx.fillRect(0,0,kc.width,kc.height);
+    kctx.fillStyle='#00ff41';kctx.font='14px Share Tech Mono';
+    for(var i=0;i<25;i++){kctx.globalAlpha=Math.random()*.28;kctx.fillText(Math.random()>.5?'1':'0',Math.random()*kc.width,Math.random()*kc.height);}
+    kctx.globalAlpha=1;requestAnimationFrame(kd);
+  })();
+  playBeep(880,.1,'sine');setTimeout(function(){playBeep(1320,.1,'sine');},200);
+}
+
+// ── MOBILE NAV ──
+function toggleMobileNav(){
+  var nav=document.getElementById('nav-mobile');
+  var btn=document.getElementById('hamburger');
+  nav.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+function closeMobileNav(){
+  document.getElementById('nav-mobile').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+// Close nav on outside click
+document.addEventListener('click',function(e){
+  var nav=document.getElementById('nav-mobile');
+  var btn=document.getElementById('hamburger');
+  if(nav && nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)){
+    nav.classList.remove('open');btn.classList.remove('open');
+  }
+});
+
+// ── THEME ──
+var isRed=false;
+function toggleTheme(){
+  isRed=!isRed;document.body.classList.toggle('theme-red',isRed);
+  var btn=document.getElementById('theme-btn');
+  btn.textContent=isRed?'✓ EMERGENCY ACTIVE':'⚠ EMERGENCY';
+  btn.style.color=isRed?'#ff0033':'';btn.style.borderColor=isRed?'rgba(255,0,51,.5)':'';
+  if(isRed)playBeep(110,.1,'sawtooth');
+}
+
+// ── AUDIO ──
+var audioCtx,gainNode,playing=false;
+function toggleAudio(){
+  var btn=document.getElementById('audio-btn');
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    gainNode=audioCtx.createGain();gainNode.gain.value=.04;gainNode.connect(audioCtx.destination);
+    startAmbient();playing=true;btn.textContent='♪ AMBIENT: ON';btn.classList.add('on');
+  }else if(playing){
+    gainNode.gain.value=0;playing=false;btn.textContent='♪ AMBIENT: OFF';btn.classList.remove('on');
+  }else{
+    gainNode.gain.value=.04;playing=true;btn.textContent='♪ AMBIENT: ON';btn.classList.add('on');
+  }
+}
+function startAmbient(){
+  if(!audioCtx)return;
+  function osc(freq,type,vol,det){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;if(det)o.detune.value=det;g.gain.value=vol;o.connect(g);g.connect(gainNode);o.start();return{o:o,g:g};}
+  osc(55,'sine',.6);osc(82.5,'sine',.28);osc(110,'triangle',.13,3);osc(165,'sine',.07);
+  var pad=osc(220,'sine',0);var ph=0;
+  setInterval(function(){ph+=.018;if(pad.g)pad.g.gain.value=(Math.sin(ph)*.5+.5)*.04;},50);
+  var buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+  var data=buf.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.01;
+  var src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+  var sg=audioCtx.createGain();sg.gain.value=.22;src.connect(sg);sg.connect(gainNode);src.start();
+}
+function playBeep(freq,vol,type,dur){
+  if(!audioCtx)return;freq=freq||440;vol=vol||.08;type=type||'sine';dur=dur||.1;
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.value=vol;
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+  setTimeout(function(){o.stop();},dur*1000+50);
+}
+function playTypeSound(){if(!audioCtx||!playing)return;playBeep(600+Math.random()*200,.01,'square',.05);}
+
+// ── CONTACT ──
+function submitForm(){
+  var btn=document.getElementById('sub-btn');
+  btn.querySelector('span').textContent='TRANSMITTING...';
+  setTimeout(function(){btn.querySelector('span').textContent='MESSAGE SENT ✓';},1500);
+  setTimeout(function(){btn.querySelector('span').textContent='TRANSMIT MESSAGE ›';},3500);
+}
+
+// ── BOOT BAR CSS FIX ──
+(function(){
+  var style=document.createElement('style');
+  style.textContent='#boot-bar{height:2px;background:#003311;width:100%}#boot-fill{height:2px;background:#00ff41;width:0;box-shadow:0 0 8px #00ff41;transition:width .04s}';
+  document.head.appendChild(style);
+})();
+</script>
